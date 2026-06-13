@@ -289,9 +289,11 @@ document.addEventListener("DOMContentLoaded", () => {
   window
     .matchMedia("(prefers-color-scheme: dark)")
     .addEventListener("change", (event) => {
-      const theme = event.matches ? "dark" : "light";
-      state.OSTheme = theme;
-      setTheme(theme);
+      state.OSTheme = event.matches ? "dark" : "light";
+
+      if (state.chosenTheme === SYSTEM_THEME) {
+        setTheme(SYSTEM_THEME);
+      }
     });
 
   // BURGERS
