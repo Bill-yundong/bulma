@@ -141,10 +141,12 @@ document.addEventListener("DOMContentLoaded", () => {
   let showing = 5;
 
   function showColumns() {
-    if (showing === 13) {
-      $message.style.display = "block";
-    } else {
-      $message.style.display = "none";
+    if ($message) {
+      if (showing === 13) {
+        $message.style.display = "block";
+      } else {
+        $message.style.display = "none";
+      }
     }
 
     showing = Math.min(Math.max(parseInt(showing), 1), 12);
@@ -155,6 +157,10 @@ document.addEventListener("DOMContentLoaded", () => {
     $columns.slice(0, showing).forEach(($el) => {
       $el.style.display = "block";
     });
+
+    if (!$markup) {
+      return;
+    }
 
     $markup.innerHTML =
       '<span class="nt">&lt;div</span> <span class="na">class=</span><span class="s">&quot;columns&quot;</span><span class="nt">&gt;</span>';
@@ -179,13 +185,17 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  $add.addEventListener("click", () => {
-    showing++;
-    showColumns();
-  });
+  if ($add) {
+    $add.addEventListener("click", () => {
+      showing++;
+      showColumns();
+    });
+  }
 
-  $remove.addEventListener("click", () => {
-    showing--;
-    showColumns();
-  });
+  if ($remove) {
+    $remove.addEventListener("click", () => {
+      showing--;
+      showColumns();
+    });
+  }
 });

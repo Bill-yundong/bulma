@@ -101,6 +101,11 @@ document.addEventListener("DOMContentLoaded", () => {
       e.preventDefault();
       const target = el.dataset.target;
       const $target = document.getElementById(target);
+
+      if (!$target) {
+        return;
+      }
+
       el.classList.toggle("is-active");
       $target.classList.toggle("is-active");
     });
@@ -201,10 +206,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const $darkmodes = document.querySelectorAll(".js-darkmode");
 
   const updateThemeUI = () => {
-    if (state.appliedTheme === "light") {
-      $themeCycle.className = "bd-cycle js-burger is-sun";
-    } else {
-      $themeCycle.className = "bd-cycle js-burger is-moon";
+    if ($themeCycle) {
+      if (state.appliedTheme === "light") {
+        $themeCycle.className = "bd-cycle js-burger is-sun";
+      } else {
+        $themeCycle.className = "bd-cycle js-burger is-moon";
+      }
     }
 
     $themeSwitchers.forEach((el) => {
@@ -302,6 +309,11 @@ document.addEventListener("DOMContentLoaded", () => {
       e.preventDefault();
       const targetID = el.dataset.target;
       const $target = document.getElementById(targetID);
+
+      if (!$target) {
+        return;
+      }
+
       el.classList.toggle("is-active");
       $target.classList.toggle("is-active");
       e.stopPropagation();
@@ -442,21 +454,33 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const openMasterclass = () => {
+    if (!$masterclass) {
+      return;
+    }
+
     $masterclass.classList.add("is-open");
   };
 
   const closeMasterclass = () => {
+    if (!$masterclass) {
+      return;
+    }
+
     window.localStorage.setItem(MASTERCLASS_KEY, "seen");
     $masterclass.classList.remove("is-open");
   };
 
-  $masterclassBackground.addEventListener("click", (event) => {
-    event.preventDefault();
-    closeMasterclass();
-  });
+  if ($masterclassBackground) {
+    $masterclassBackground.addEventListener("click", (event) => {
+      event.preventDefault();
+      closeMasterclass();
+    });
+  }
 
-  $masterclassClose.addEventListener("click", (event) => {
-    event.preventDefault();
-    closeMasterclass();
-  });
+  if ($masterclassClose) {
+    $masterclassClose.addEventListener("click", (event) => {
+      event.preventDefault();
+      closeMasterclass();
+    });
+  }
 });

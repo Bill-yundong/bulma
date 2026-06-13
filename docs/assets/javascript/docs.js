@@ -2,45 +2,51 @@ document.addEventListener("DOMContentLoaded", () => {
   const $links = document.querySelectorAll(".js-sublist-link");
   const $libraryMenu = document.getElementById("js-library-menu");
 
-  const sublistItems = Array.from($links).map((el) => {
-    const size = el.dataset.size;
-    const isOpen = el.nextElementSibling.classList.contains("is-open");
+  if ($libraryMenu) {
+    const sublistItems = Array.from($links).map((el) => {
+      const size = el.dataset.size;
+      const nextEl = el.nextElementSibling;
+      const isOpen = nextEl ? nextEl.classList.contains("is-open") : false;
 
-    if (isOpen) {
-      el.classList.add("is-open");
-    }
+      if (isOpen) {
+        el.classList.add("is-open");
+      }
 
-    return {
-      el,
-      isOpen,
-      size: parseInt(size, 10),
-    };
-  });
-
-  $links.forEach((el) => {
-    el.addEventListener("click", (e) => {
-      e.preventDefault();
-
-      el.classList.add("is-clicked");
-
-      const sublistItem = sublistItems.find((item) => item.el === el);
-      sublistItem.isOpen = !sublistItem.isOpen;
-
-      const initialValue = 0;
-      const totalSize = sublistItems.reduce((accumulator, item) => {
-        if (item.isOpen) {
-          return accumulator + item.size;
-        }
-
-        return accumulator;
-      }, initialValue);
-
-      $libraryMenu.style.setProperty("--sublist-size", totalSize);
-
-      el.classList.toggle("is-open");
-      el.nextElementSibling.classList.toggle("is-open");
+      return {
+        el,
+        isOpen,
+        size: parseInt(size, 10),
+      };
     });
-  });
+
+    $links.forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+
+        el.classList.add("is-clicked");
+
+        const sublistItem = sublistItems.find((item) => item.el === el);
+        sublistItem.isOpen = !sublistItem.isOpen;
+
+        const initialValue = 0;
+        const totalSize = sublistItems.reduce((accumulator, item) => {
+          if (item.isOpen) {
+            return accumulator + item.size;
+          }
+
+          return accumulator;
+        }, initialValue);
+
+        $libraryMenu.style.setProperty("--sublist-size", totalSize);
+
+        el.classList.toggle("is-open");
+
+        if (el.nextElementSibling) {
+          el.nextElementSibling.classList.toggle("is-open");
+        }
+      });
+    });
+  }
 
   // MODIFIERS
   const $modifiers = document.querySelectorAll(".js-modifier");
@@ -48,6 +54,11 @@ document.addEventListener("DOMContentLoaded", () => {
   $modifiers.forEach(($modifier, index) => {
     const target = $modifier.dataset.target;
     const $target = document.getElementById(target);
+
+    if (!$target) {
+      return;
+    }
+
     const output = $modifier.dataset.output;
     const $output = document.getElementById(output);
     const outputBaseClass = $output?.textContent || "";
@@ -77,7 +88,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const finalClass = [outputBaseClass, ...outputClasses].join(" ").trim();
       $target.className = finalClass;
-      $output.textContent = finalClass;
+
+      if ($output) {
+        $output.textContent = finalClass;
+      }
 
       if (save) {
         savedClass = className;
@@ -177,6 +191,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const counterId = $resizable.dataset.target;
     const $counter = document.getElementById(counterId);
     const $handle = $resizable.querySelector(".js-resizable-handle");
+
+    if (!$counter || !$handle) {
+      return;
+    }
+
     const styles = window.getComputedStyle($resizable);
     const maxWidth = parseInt(styles.width, 10);
     $counter.textContent = `${maxWidth}px`;
