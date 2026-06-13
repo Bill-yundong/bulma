@@ -291,7 +291,10 @@ document.addEventListener("DOMContentLoaded", () => {
     .addEventListener("change", (event) => {
       const theme = event.matches ? "dark" : "light";
       state.OSTheme = theme;
-      setTheme(theme);
+      // Only follow OS theme changes when user chose "system" mode
+      if (state.chosenTheme === SYSTEM_THEME) {
+        setTheme(SYSTEM_THEME);
+      }
     });
 
   // BURGERS
