@@ -45,6 +45,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
           $backers.appendChild(el);
         });
+      })
+      .catch((err) => {
+        console.error("Failed to load backers:", err);
       });
   }
 
@@ -90,6 +93,9 @@ document.addEventListener("DOMContentLoaded", () => {
             $pied.appendChild(clone);
           }
         });
+      })
+      .catch((err) => {
+        console.error("Failed to load amis:", err);
       });
   }
 
