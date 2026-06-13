@@ -98,7 +98,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
   };
 
-  const animate = (el, id) => {
+  const animate = (el, id, deltaAngle) => {
     let { startAngle, circle } = DOTS[id];
     let { unit, speed, x, y } = CIRCLES[circle];
     el.style.setProperty("--animation-delay", `var(--circle-delay-${circle})`);
@@ -108,7 +108,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const top = unit * (1 - Math.sin(rad)) + y;
     const transform = `translate3d(${left}px, ${top}px, 0)`;
     el.style.transform = transform;
-    DOTS[id].startAngle = DOTS[id].startAngle - 1;
+
+    // Normalize angle to [0, 2*speed) to prevent unbounded growth
+    // Full rotation = 2*speed angle units (since rad = angle * PI/speed)
+    const period = speed * 2;
+    DOTS[id].startAngle =
+      ((startAngle - deltaAngle) % period + period) % period;
   };
 
   const $dots = document.querySelectorAll(".js-dot");
@@ -116,17 +121,60 @@ document.addEventListener("DOMContentLoaded", () => {
     window.matchMedia(`(prefers-reduced-motion: reduce)`) === true ||
     window.matchMedia(`(prefers-reduced-motion: reduce)`).matches === true;
 
-  $dots.forEach(($dot) => {
-    const id = $dot.dataset.id;
+  if (reducedMotion) {
+    $dots.forEach(($dot) => {
+      animate($dot, $dot.dataset.id, 0);
+    });
+  } else {
+    let animationId = null;
+    let lastTimestamp = 0;
 
-    if (reducedMotion) {
-      animate($dot, id);
-    } else {
-      setInterval(() => {
-        animate($dot, id);
-      }, 10);
-    }
-  });
+    const dotEntries = Array.from($dots).map((el) => ({
+      el,
+      id: el.dataset.id,
+    }));
+
+    const loop = (timestamp) => {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const deltaTime = timestamp - lastTimestamp;
+      lastTimestamp = timestamp;
+
+      // 0.1 angle units per ms = 100 per second (same as original -1 per 10ms)
+      const deltaAngle = deltaTime * 0.1;
+
+      dotEntries.forEach(({ el, id }) => {
+        animate(el, id, deltaAngle);
+      });
+
+      animationId = requestAnimationFrame(loop);
+    };
+
+    animationId = requestAnimationFrame(loop);
+
+    // Pause animation when page is hidden, resume when visible
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (animationId !== null) {
+          cancelAnimationFrame(animationId);
+          animationId = null;
+        }
+        // Reset timestamp so we don't get a huge delta on resume
+        lastTimestamp = 0;
+      } else {
+        if (animationId === null) {
+          animationId = requestAnimationFrame(loop);
+        }
+      }
+    });
+
+    // Clean up on page unload
+    window.addEventListener("beforeunload", () => {
+      if (animationId !== null) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+      }
+    });
+  }
 
   // Grid
 
