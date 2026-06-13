@@ -98,17 +98,15 @@ document.addEventListener("DOMContentLoaded", () => {
     },
   };
 
-  const animate = (el, id) => {
-    let { startAngle, circle } = DOTS[id];
-    let { unit, speed, x, y } = CIRCLES[circle];
+  const positionDot = (el, id, angle) => {
+    const { circle } = DOTS[id];
+    const { unit, speed, x, y } = CIRCLES[circle];
     el.style.setProperty("--animation-delay", `var(--circle-delay-${circle})`);
 
-    const rad = startAngle * (Math.PI / speed);
+    const rad = angle * (Math.PI / speed);
     const left = Math.cos(rad) * unit + x;
     const top = unit * (1 - Math.sin(rad)) + y;
-    const transform = `translate3d(${left}px, ${top}px, 0)`;
-    el.style.transform = transform;
-    DOTS[id].startAngle = DOTS[id].startAngle - 1;
+    el.style.transform = `translate3d(${left}px, ${top}px, 0)`;
   };
 
   const $dots = document.querySelectorAll(".js-dot");
@@ -116,17 +114,73 @@ document.addEventListener("DOMContentLoaded", () => {
     window.matchMedia(`(prefers-reduced-motion: reduce)`) === true ||
     window.matchMedia(`(prefers-reduced-motion: reduce)`).matches === true;
 
+  // Build list of {element, id, startAngle} for the animation loop
+  const dotEntries = [];
   $dots.forEach(($dot) => {
     const id = $dot.dataset.id;
-
-    if (reducedMotion) {
-      animate($dot, id);
-    } else {
-      setInterval(() => {
-        animate($dot, id);
-      }, 10);
+    if (DOTS[id]) {
+      dotEntries.push({ el: $dot, id, startAngle: DOTS[id].startAngle });
     }
   });
+
+  if (reducedMotion) {
+    dotEntries.forEach(({ el, id, startAngle }) => {
+      positionDot(el, id, startAngle);
+    });
+  } else {
+    let animationId = null;
+    let startTime = null;
+    // Accumulated time offset to handle pause/resume without jumps
+    let pausedElapsed = 0;
+
+    const step = (timestamp) => {
+      if (startTime === null) {
+        startTime = timestamp;
+      }
+      const elapsed = pausedElapsed + (timestamp - startTime);
+
+      dotEntries.forEach(({ el, id, startAngle }) => {
+        // 1 unit per 10ms = 100 units/sec, matching original speed
+        // Use modulo (2 * speed) to keep angles bounded (full revolution period)
+        const circle = DOTS[id].circle;
+        const period = CIRCLES[circle].speed * 2;
+        const angle = startAngle - ((elapsed / 10) % period);
+        positionDot(el, id, angle);
+      });
+
+      animationId = requestAnimationFrame(step);
+    };
+
+    const startAnimation = () => {
+      if (animationId === null) {
+        startTime = null;
+        animationId = requestAnimationFrame(step);
+      }
+    };
+
+    const stopAnimation = () => {
+      if (animationId !== null) {
+        // Preserve elapsed time so animation resumes smoothly
+        if (startTime !== null) {
+          pausedElapsed += performance.now() - startTime;
+        }
+        cancelAnimationFrame(animationId);
+        animationId = null;
+        startTime = null;
+      }
+    };
+
+    // Pause when tab is hidden, resume when visible
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stopAnimation();
+      } else {
+        startAnimation();
+      }
+    });
+
+    startAnimation();
+  }
 
   // Grid
 
