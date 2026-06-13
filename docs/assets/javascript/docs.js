@@ -35,7 +35,9 @@ document.addEventListener("DOMContentLoaded", () => {
         return accumulator;
       }, initialValue);
 
-      $libraryMenu.style.setProperty("--sublist-size", totalSize);
+      if ($libraryMenu) {
+        $libraryMenu.style.setProperty("--sublist-size", totalSize);
+      }
 
       el.classList.toggle("is-open");
       el.nextElementSibling.classList.toggle("is-open");
@@ -76,8 +78,12 @@ document.addEventListener("DOMContentLoaded", () => {
       outputClasses[index] = className;
 
       const finalClass = [outputBaseClass, ...outputClasses].join(" ").trim();
-      $target.className = finalClass;
-      $output.textContent = finalClass;
+      if ($target) {
+        $target.className = finalClass;
+      }
+      if ($output) {
+        $output.textContent = finalClass;
+      }
 
       if (save) {
         savedClass = className;
@@ -170,7 +176,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     el.style.width = `${desiredWidth}px`;
-    $counter.textContent = `${desiredWidth}px`;
+    if ($counter) {
+      $counter.textContent = `${desiredWidth}px`;
+    }
   };
 
   $resizables.forEach(($resizable) => {
@@ -179,7 +187,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const $handle = $resizable.querySelector(".js-resizable-handle");
     const styles = window.getComputedStyle($resizable);
     const maxWidth = parseInt(styles.width, 10);
-    $counter.textContent = `${maxWidth}px`;
+    if ($counter) {
+      $counter.textContent = `${maxWidth}px`;
+    }
 
     let x = 0;
     let w = parseInt(styles.width, 10);
@@ -193,16 +203,18 @@ document.addEventListener("DOMContentLoaded", () => {
       isResizing = false;
     });
 
-    $handle.addEventListener("mousedown", (e) => {
-      x = e.clientX;
-      const styles = window.getComputedStyle($resizable);
-      w = parseInt(styles.width, 10);
-      isResizing = true;
-    });
+    if ($handle) {
+      $handle.addEventListener("mousedown", (e) => {
+        x = e.clientX;
+        const styles = window.getComputedStyle($resizable);
+        w = parseInt(styles.width, 10);
+        isResizing = true;
+      });
 
-    $handle.addEventListener("mouseup", () => {
-      isResizing = false;
-    });
+      $handle.addEventListener("mouseup", () => {
+        isResizing = false;
+      });
+    }
 
     document.addEventListener("mouseup", () => {
       isResizing = false;

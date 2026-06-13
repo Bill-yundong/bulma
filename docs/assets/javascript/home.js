@@ -141,10 +141,12 @@ document.addEventListener("DOMContentLoaded", () => {
   let showing = 5;
 
   function showColumns() {
-    if (showing === 13) {
-      $message.style.display = "block";
-    } else {
-      $message.style.display = "none";
+    if ($message) {
+      if (showing === 13) {
+        $message.style.display = "block";
+      } else {
+        $message.style.display = "none";
+      }
     }
 
     showing = Math.min(Math.max(parseInt(showing), 1), 12);
@@ -156,36 +158,42 @@ document.addEventListener("DOMContentLoaded", () => {
       $el.style.display = "block";
     });
 
-    $markup.innerHTML =
-      '<span class="nt">&lt;div</span> <span class="na">class=</span><span class="s">&quot;columns&quot;</span><span class="nt">&gt;</span>';
-    $markup.insertAdjacentHTML("beforeend", "\n");
+    if ($markup) {
+      $markup.innerHTML =
+        '<span class="nt">&lt;div</span> <span class="na">class=</span><span class="s">&quot;columns&quot;</span><span class="nt">&gt;</span>';
+      $markup.insertAdjacentHTML("beforeend", "\n");
 
-    for (let i = 0; i < showing; i++) {
-      $markup.insertAdjacentHTML(
-        "beforeend",
-        '  <span class="nt">&lt;div</span> <span class="na">class=</span><span class="s">&quot;column&quot;</span><span class="nt">&gt;</span>',
-      );
-      $markup.insertAdjacentHTML("beforeend", i + 1);
+      for (let i = 0; i < showing; i++) {
+        $markup.insertAdjacentHTML(
+          "beforeend",
+          '  <span class="nt">&lt;div</span> <span class="na">class=</span><span class="s">&quot;column&quot;</span><span class="nt">&gt;</span>',
+        );
+        $markup.insertAdjacentHTML("beforeend", i + 1);
+        $markup.insertAdjacentHTML(
+          "beforeend",
+          '<span class="nt">&lt;/div&gt;</span>',
+        );
+        $markup.insertAdjacentHTML("beforeend", "\n");
+      }
+
       $markup.insertAdjacentHTML(
         "beforeend",
         '<span class="nt">&lt;/div&gt;</span>',
       );
-      $markup.insertAdjacentHTML("beforeend", "\n");
     }
-
-    $markup.insertAdjacentHTML(
-      "beforeend",
-      '<span class="nt">&lt;/div&gt;</span>',
-    );
   }
 
-  $add.addEventListener("click", () => {
-    showing++;
-    showColumns();
-  });
+  if ($add) {
+    $add.addEventListener("click", () => {
+      showing++;
+      showColumns();
+    });
+  }
 
-  $remove.addEventListener("click", () => {
-    showing--;
-    showColumns();
-  });
+  if ($remove) {
+    $remove.addEventListener("click", () => {
+      showing--;
+      showColumns();
+    });
+  }
 });
