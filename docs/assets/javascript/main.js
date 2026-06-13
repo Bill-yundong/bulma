@@ -45,6 +45,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
           $backers.appendChild(el);
         });
+      })
+      .catch(() => {
+        $backers.style.display = "none";
       });
   }
 
@@ -90,6 +93,15 @@ document.addEventListener("DOMContentLoaded", () => {
             $pied.appendChild(clone);
           }
         });
+      })
+      .catch(() => {
+        if ($amis) {
+          $amis.style.display = "none";
+        }
+
+        if ($pied) {
+          $pied.style.display = "none";
+        }
       });
   }
 
