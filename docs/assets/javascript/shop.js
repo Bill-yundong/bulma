@@ -359,10 +359,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  $openCart.addEventListener("click", (event) => {
-    event.preventDefault();
-    $cart.classList.add("is-active");
-  });
+  if ($openCart) {
+    $openCart.addEventListener("click", (event) => {
+      event.preventDefault();
+      if ($cart) {
+        $cart.classList.add("is-active");
+      }
+    });
+  }
 
   $modalClose.forEach((el) => {
     el.addEventListener("click", (event) => {
@@ -379,14 +383,22 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   const closeCart = () => {
-    $cart.classList.remove("is-active");
+    if ($cart) {
+      $cart.classList.remove("is-active");
+    }
   }
 
   const closeModal = () => {
-    $modal.classList.remove("is-active");
+    if ($modal) {
+      $modal.classList.remove("is-active");
+    }
   };
 
   const openModal = (product) => {
+    if (!$modal) {
+      return;
+    }
+
     const $title = $modal.querySelector(".modal-title");
     const $body = $modal.querySelector(".modal-body");
     const $buttons = $modal.querySelector(".modal .buttons");
@@ -513,6 +525,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Update Cycle
   const updateProducts = () => {
+    if (!$products) {
+      return;
+    }
+
     if (state.hasFetchedProducts) {
       $products.classList.add("has-loaded");
     }
@@ -638,13 +654,25 @@ document.addEventListener("DOMContentLoaded", () => {
     const { checkoutUrl, cost, lines } = state.cart;
 
     if (lines.length > 0) {
-      $openCart.classList.add(`is-${THEME_COLOR}`);
-      $cartItems.replaceChildren();
-      $cartCheckout.replaceChildren();
+      if ($openCart) {
+        $openCart.classList.add(`is-${THEME_COLOR}`);
+      }
+      if ($cartItems) {
+        $cartItems.replaceChildren();
+      }
+      if ($cartCheckout) {
+        $cartCheckout.replaceChildren();
+      }
 
-      $emptyCart.style.display = "none";
-      $fullCart.style.display = "block";
-      $cartCount.style.display = "inline-flex";
+      if ($emptyCart) {
+        $emptyCart.style.display = "none";
+      }
+      if ($fullCart) {
+        $fullCart.style.display = "block";
+      }
+      if ($cartCount) {
+        $cartCount.style.display = "inline-flex";
+      }
 
       let totalCount = 0;
 
@@ -757,7 +785,9 @@ document.addEventListener("DOMContentLoaded", () => {
         $item.appendChild($left);
         $item.appendChild($right);
 
-        $cartItems.appendChild($item);
+        if ($cartItems) {
+          $cartItems.appendChild($item);
+        }
       });
 
       const $total = El("shop-total");
@@ -773,28 +803,40 @@ document.addEventListener("DOMContentLoaded", () => {
       $totalLeft.appendChild($disclaimer);
       $total.appendChild($totalLeft);
       $total.appendChild($totalRight);
-      $cartCheckout.appendChild($total);
+      if ($cartCheckout) {
+        $cartCheckout.appendChild($total);
 
-      const $close = El(`shop-cart-close button is-fullwidth`, "button");
-      $close.innerText = "Close";
-      $cartCheckout.appendChild($close);
+        const $close = El(`shop-cart-close button is-fullwidth`, "button");
+        $close.innerText = "Close";
+        $cartCheckout.appendChild($close);
 
-      $close.addEventListener("click", event => {
-        event.preventDefault();
-        closeCart();
-      });
+        $close.addEventListener("click", event => {
+          event.preventDefault();
+          closeCart();
+        });
 
-      const $checkout = El(`button is-${THEME_COLOR} is-fullwidth`, "a");
-      $checkout.innerText = "Checkout";
-      $checkout.href = checkoutUrl;
-      $cartCheckout.appendChild($checkout);
+        const $checkout = El(`button is-${THEME_COLOR} is-fullwidth`, "a");
+        $checkout.innerText = "Checkout";
+        $checkout.href = checkoutUrl;
+        $cartCheckout.appendChild($checkout);
+      }
 
-      $cartCount.innerText = totalCount;
+      if ($cartCount) {
+        $cartCount.innerText = totalCount;
+      }
     } else {
-      $openCart.classList.remove(`is-${THEME_COLOR}`);
-      $emptyCart.style.display = "block";
-      $fullCart.style.display = "none";
-      $cartCount.style.display = "none";
+      if ($openCart) {
+        $openCart.classList.remove(`is-${THEME_COLOR}`);
+      }
+      if ($emptyCart) {
+        $emptyCart.style.display = "block";
+      }
+      if ($fullCart) {
+        $fullCart.style.display = "none";
+      }
+      if ($cartCount) {
+        $cartCount.style.display = "none";
+      }
     }
   };
 
@@ -1072,7 +1114,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const clean = humanizeGraphQLResponse(data);
       state.cart = clean.cartLinesAdd.cart;
 
-      $cart.classList.add("is-active");
+      if ($cart) {
+        $cart.classList.add("is-active");
+      }
     } catch (error) {
       console.error("Error fetching products:", error);
     }

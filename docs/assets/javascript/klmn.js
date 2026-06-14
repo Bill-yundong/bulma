@@ -30,7 +30,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function setValue(n) {
     const rem = `${n * 0.25}rem`;
-    $klmnValue.innerHTML = rem;
+    if ($klmnValue) {
+      $klmnValue.innerHTML = rem;
+    }
   }
 
   function selectGap(n) {

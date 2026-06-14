@@ -102,7 +102,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const target = el.dataset.target;
       const $target = document.getElementById(target);
       el.classList.toggle("is-active");
-      $target.classList.toggle("is-active");
+      if ($target) {
+        $target.classList.toggle("is-active");
+      }
     });
   });
 
@@ -201,10 +203,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const $darkmodes = document.querySelectorAll(".js-darkmode");
 
   const updateThemeUI = () => {
-    if (state.appliedTheme === "light") {
-      $themeCycle.className = "bd-cycle js-burger is-sun";
-    } else {
-      $themeCycle.className = "bd-cycle js-burger is-moon";
+    if ($themeCycle) {
+      if (state.appliedTheme === "light") {
+        $themeCycle.className = "bd-cycle js-burger is-sun";
+      } else {
+        $themeCycle.className = "bd-cycle js-burger is-moon";
+      }
     }
 
     $themeSwitchers.forEach((el) => {
@@ -303,7 +307,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const targetID = el.dataset.target;
       const $target = document.getElementById(targetID);
       el.classList.toggle("is-active");
-      $target.classList.toggle("is-active");
+      if ($target) {
+        $target.classList.toggle("is-active");
+      }
       e.stopPropagation();
     });
   });
@@ -435,28 +441,34 @@ document.addEventListener("DOMContentLoaded", () => {
   const $masterclassClose = document.getElementById("masterclass-close");
   const masterclassStorage = window.localStorage.getItem(MASTERCLASS_KEY);
 
-  if (masterclassStorage !== "seen") {
-    window.setTimeout(() => {
-      openMasterclass();
-    }, 3000);
+  if ($masterclass) {
+    if (masterclassStorage !== "seen") {
+      window.setTimeout(() => {
+        openMasterclass();
+      }, 3000);
+    }
+
+    const openMasterclass = () => {
+      $masterclass.classList.add("is-open");
+    };
+
+    const closeMasterclass = () => {
+      window.localStorage.setItem(MASTERCLASS_KEY, "seen");
+      $masterclass.classList.remove("is-open");
+    };
+
+    if ($masterclassBackground) {
+      $masterclassBackground.addEventListener("click", (event) => {
+        event.preventDefault();
+        closeMasterclass();
+      });
+    }
+
+    if ($masterclassClose) {
+      $masterclassClose.addEventListener("click", (event) => {
+        event.preventDefault();
+        closeMasterclass();
+      });
+    }
   }
-
-  const openMasterclass = () => {
-    $masterclass.classList.add("is-open");
-  };
-
-  const closeMasterclass = () => {
-    window.localStorage.setItem(MASTERCLASS_KEY, "seen");
-    $masterclass.classList.remove("is-open");
-  };
-
-  $masterclassBackground.addEventListener("click", (event) => {
-    event.preventDefault();
-    closeMasterclass();
-  });
-
-  $masterclassClose.addEventListener("click", (event) => {
-    event.preventDefault();
-    closeMasterclass();
-  });
 });
